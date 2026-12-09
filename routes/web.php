@@ -23,7 +23,10 @@ Route::get('/', [ServiceController::class, 'welcome'])->middleware(BlogLocale::c
 
 // Tienda / Estudio de Servicios Freelance DAW
 Route::get('/servicios', [ServiceController::class, 'index'])->middleware(BlogLocale::class)->name('services.index');
-Route::post('/servicios/solicitud', [ServiceController::class, 'submitInquiry'])->middleware('throttle:contact-form')->name('services.inquiry');
+Route::post('/servicios/solicitud', [
+    ServiceController::class,
+    'submitInquiry'
+])->middleware('throttle:contact-form')->name('services.inquiry');
 
 Route::get('/home', [PortfolioController::class, 'home'])->middleware(BlogLocale::class)->name('home');
 
