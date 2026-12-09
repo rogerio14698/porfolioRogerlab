@@ -27,7 +27,7 @@ class ServiceLocalizationTest extends TestCase
         $response = $this->get('/?lang=pt');
         $response->assertStatus(200);
         $response->assertSee('O Portfólio');
-        $response->assertSee('Serviços Web DAW');
+        $response->assertSee('Serviços Web');
         $response->assertSee('Descobrir Portfólio');
         $response->assertSee('Ver Catálogo de Serviços');
     }
@@ -40,7 +40,8 @@ class ServiceLocalizationTest extends TestCase
         $response = $this->get('/?lang=en');
         $response->assertStatus(200);
         $response->assertSee('The Portfolio');
-        $response->assertSee('DAW Web Services');
+        $response->assertSee('Web Services');
+        $response->assertSee('Custom web development and website maintenance in Gijón, Spain');
         $response->assertSee('Discover Portfolio');
         $response->assertSee('View Services Catalog');
     }
@@ -52,8 +53,10 @@ class ServiceLocalizationTest extends TestCase
     {
         $response = $this->get('/servicios?lang=pt');
         $response->assertStatus(200);
-        $response->assertSee('Soluções Web Exclusivas & Manutenção Dedicada');
+        $response->assertSee('Serviços de desenvolvimento e manutenção web para pequenas empresas e autónomos');
         $response->assertSee('Aberto a qualquer ecossistema tecnológico');
         $response->assertSee('Pedir Orçamento');
+        $response->assertSee('O seu site atual carrega devagar?');
+        $response->assertDontSee('¿Tu web actual carga lenta?');
     }
 }

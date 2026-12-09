@@ -35,10 +35,11 @@
                 ],
                 [
                     '@type' => 'WebSite',
-                    '@id' => "{$profile['portfolio']}#website",
+                    '@id' => config('seo.site_url').'#website',
                     'name' => 'RogerLab',
-                    'url' => $profile['portfolio'],
+                    'url' => config('seo.site_url'),
                     'description' => $profile['description'],
+                    'inLanguage' => ['es', 'en', 'pt'],
                     'author' => ['@id' => "{$profile['portfolio']}#person"],
                 ],
             ],

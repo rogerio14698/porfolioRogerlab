@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\ServiceInquiryMail;
+use App\Models\Project;
 use App\Models\ServiceSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,15 +28,15 @@ class ServiceController extends Controller
         $settings = ServiceSetting::current();
 
         $titles = [
-            'es' => 'RogerLab | Taller Digital & Estudio de Desarrollo Web DAW',
-            'en' => 'RogerLab | Digital Workshop & Bespoke Web Engineering Studio',
-            'pt' => 'RogerLab | Oficina Digital & Estúdio de Desenvolvimento Web DAW',
+            'es' => 'Programador web freelance en Gijón | RogerLab',
+            'en' => 'Freelance web developer in Gijón, Spain | RogerLab',
+            'pt' => 'Programador web freelancer em Gijón | RogerLab',
         ];
 
         $descs = [
-            'es' => 'Bienvenido a RogerLab. Descubre el portfolio de proyectos y el estudio de servicios web freelance a medida, mantenimiento técnico y automatización.',
-            'en' => 'Welcome to RogerLab. Discover the projects portfolio and bespoke web development services studio, technical maintenance and automation.',
-            'pt' => 'Bem-vindo ao RogerLab. Conheça o portfólio de projetos e o estúdio de serviços web sob medida, manutenção técnica e automação.',
+            'es' => 'Webs a medida, mantenimiento web y automatización de tareas para pymes y autónomos en Gijón y Asturias. Pide un diagnóstico web gratuito.',
+            'en' => 'Custom websites, website maintenance and task automation for small businesses in Gijón, Asturias and remote. Get a free website review.',
+            'pt' => 'Sites sob medida, manutenção de sites e automação de tarefas para pequenas empresas em Gijón e remoto. Peça um diagnóstico gratuito.',
         ];
 
         $locale = app()->getLocale();
@@ -50,6 +51,7 @@ class ServiceController extends Controller
             null,
             [
                 'settings' => $settings,
+                'featuredProjects' => Project::published()->orderBy('position')->orderBy('id')->limit(3)->get(),
                 'ogImage' => asset('img/referencia4.jpeg'),
                 ...$this->alternates('welcome'),
             ]
@@ -63,8 +65,8 @@ class ServiceController extends Controller
     {
         $settings = ServiceSetting::current();
 
-        $pageTitle = $settings->text('seo_title') ?: 'Servicios de Desarrollo Web & Mantenimiento Especializado | RogerLab';
-        $pageDesc = $settings->text('seo_description') ?: 'Soluciones web completas: desarrollo de webs a medida con Laravel, mantenimiento de sitios existentes, automatización con n8n y e-commerce personalizado.';
+        $pageTitle = $settings->text('seo_title') ?: 'Desarrollo y mantenimiento web en Gijón | RogerLab';
+        $pageDesc = $settings->text('seo_description') ?: 'Webs a medida, tienda online, mantenimiento web desde 79 €/mes, automatización con n8n y auditoría SEO. Presupuesto sin compromiso en Gijón y remoto.';
 
         return renderSection(
             'servicesStore',
@@ -77,7 +79,7 @@ class ServiceController extends Controller
                 'services' => $settings->services_catalog ?? [],
                 'plans' => $settings->pricing_plans ?? [],
                 'ogImage' => asset('img/referencia4.jpeg'),
-                'schemaJsonLd' => $this->servicesSchema($settings),
+                'schemaJsonLd' => $this->servicesSchema($settings, $pageDesc),
                 ...$this->alternates('services.index'),
             ]
         );
@@ -92,7 +94,7 @@ class ServiceController extends Controller
         // Validación de seguridad Cloudflare Turnstile anti-spam
         if (! $this->turnstilePassed($request)) {
             return back()
-                ->withErrors(['security' => 'No se pudo validar la verificación de seguridad de Cloudflare. Inténtalo de nuevo.'])
+                ->withErrors(['security' => __('services.security_error')])
                 ->withInput($request->except('cf-turnstile-response'))
                 ->withFragment('contacto-servicios');
         }
@@ -125,7 +127,7 @@ class ServiceController extends Controller
 
         return redirect()
             ->route('services.index', ['lang' => app()->getLocale()])
-            ->with('service_success', '¡Gracias por contactar! He recibido tu solicitud en mi correo. Te responderé en menos de 24 horas con una propuesta a medida.')
+            ->with('service_success', __('services.alert_success_body'))
             ->withFragment('contacto-servicios');
     }
 
@@ -169,56 +171,78 @@ class ServiceController extends Controller
     /**
      * Genera datos estructurados Schema.org para SEO profesional de servicios.
      */
-    private function servicesSchema(ServiceSetting $settings): array
+    private function servicesSchema(ServiceSetting $settings, string $description): array
     {
         $profile = config('seo.profile');
-        $url = route('services.index', ['lang' => app()->getLocale()]);
+        $siteUrl = config('seo.site_url');
+        $locale = app()->getLocale();
+        $url = localizedRouteUrl('services.index', $locale);
 
         return [
             '@context' => 'https://schema.org',
-            '@type' => 'ProfessionalService',
-            'name' => 'RogerLab - Estudio de Desarrollo Web & Mantenimiento',
-            'url' => $url,
-            'image' => asset($profile['image'] ?? 'img/cv-foto.jpeg'),
-            'description' => $settings->text('seo_description'),
-            'telephone' => $profile['telephone'] ?? '',
-            'email' => $settings->notification_email ?: 'rogeriolucas14698@gmail.com',
-            'address' => [
-                '@type' => 'PostalAddress',
-                'addressLocality' => config('seo.city', 'Gijón'),
-                'addressRegion' => config('seo.region', 'Asturias'),
-                'addressCountry' => 'ES',
-            ],
-            'priceRange' => '€€',
-            'openingHours' => 'Mo-Fr 09:00-19:00',
-            'hasOfferCatalog' => [
-                '@type' => 'OfferCatalog',
-                'name' => 'Catálogo de Servicios Digitales RogerLab',
-                'itemListElement' => collect($settings->services_catalog ?? [])->map(fn($item, $index) => [
-                    '@type' => 'Offer',
-                    'itemOffered' => [
-                        '@type' => 'Service',
-                        'name' => $item['title'] ?? '',
-                        'description' => $item['short_desc'] ?? '',
+            '@graph' => [
+                [
+                    '@type' => 'WebSite',
+                    '@id' => $siteUrl.'#website',
+                    'name' => 'RogerLab',
+                    'url' => $siteUrl,
+                    'inLanguage' => config('blog.locales'),
+                ],
+                [
+                    '@type' => 'ProfessionalService',
+                    '@id' => $siteUrl.'#business',
+                    'name' => 'RogerLab',
+                    'url' => $url,
+                    'image' => asset($profile['image'] ?? 'img/cv-foto.jpeg'),
+                    'description' => $description,
+                    'telephone' => $profile['telephone'],
+                    'email' => $profile['email'],
+                    'founder' => ['@type' => 'Person', 'name' => $profile['name'], 'url' => $profile['portfolio']],
+                    'address' => [
+                        '@type' => 'PostalAddress',
+                        'addressLocality' => config('seo.city'),
+                        'addressRegion' => config('seo.region'),
+                        'addressCountry' => 'ES',
                     ],
-                ])->all(),
+                    'areaServed' => [
+                        ['@type' => 'City', 'name' => config('seo.city')],
+                        ['@type' => 'AdministrativeArea', 'name' => config('seo.region')],
+                        ['@type' => 'Country', 'name' => 'España'],
+                    ],
+                    'availableLanguage' => config('blog.locales'),
+                    'sameAs' => [$profile['linkedin'], $profile['github']],
+                    'isPartOf' => ['@id' => $siteUrl.'#website'],
+                    'hasOfferCatalog' => [
+                        '@type' => 'OfferCatalog',
+                        'name' => 'RogerLab',
+                        'itemListElement' => collect($settings->services_catalog ?? [])->map(fn ($item) => [
+                            '@type' => 'Offer',
+                            'itemOffered' => [
+                                '@type' => 'Service',
+                                'name' => $item['title'] ?? '',
+                                'description' => $item['short_desc'] ?? '',
+                            ],
+                        ])->values()->all(),
+                    ],
+                ],
             ],
         ];
     }
 
     /**
      * Genera enlaces canónicos y de idiomas alternativos (es, en, pt).
+     * El español usa la URL limpia sin ?lang.
      */
     private function alternates(string $route): array
     {
         $links = [];
         foreach (config('blog.locales') as $locale) {
-            $links[$locale] = route($route, ['lang' => $locale]);
+            $links[$locale] = localizedRouteUrl($route, $locale);
         }
         $links['x-default'] = $links['es'];
 
         return [
-            'canonicalUrl' => route($route, ['lang' => app()->getLocale()]),
+            'canonicalUrl' => $links[app()->getLocale()],
             'hreflangLinks' => $links,
         ];
     }

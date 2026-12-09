@@ -405,7 +405,6 @@ storage/
       .gitignore
     .gitignore
     lsp-90b764c6b0eca9bf.php
-    lsp-d7739730b44e1a0f.php
   logs/
     .gitignore
 tests/
@@ -1846,143 +1845,6 @@ routes.php
 routes.scanned.php
 schedule-*
 services.json
-</file>
-
-<file path="storage/framework/lsp-d7739730b44e1a0f.php">
-<?php
-define('LARAVEL_START', microtime(true));
-require getcwd() . '/vendor/autoload.php';
-$app = require getcwd() . '/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-error_reporting(error_reporting() & ~(E_WARNING | E_CORE_WARNING | E_COMPILE_WARNING | E_USER_WARNING | E_DEPRECATED | E_USER_DEPRECATED));
-class LspHelper
-{
-public static function relativePath($path)
-{
-if (!str_contains($path, base_path())) {
-return (string) $path;
-}
-
-return ltrim(str_replace(base_path(), '', realpath($path) ?: $path), DIRECTORY_SEPARATOR);
-}
-
-public static function isVendor($path)
-{
-return str_contains($path, base_path('vendor'));
-}
-
-public static function propertyDefault(ReflectionProperty $property, ?ReflectionParameter $parameter = null): array
-{
-if ($property->hasDefaultValue()) {
-return ['default' => $property->getDefaultValue()];
-}
-
-if ($parameter?->isDefaultValueAvailable()) {
-return ['default' => $parameter->getDefaultValue()];
-}
-
-return [];
-}
-
-public static function formatDefaultValue(mixed $value): mixed
-{
-return match (true) {
-is_array($value) => 'array(...)',
-$value instanceof UnitEnum => get_class($value) . '::' . $value->name,
-$value instanceof Closure => 'Closure',
-is_object($value) => get_class($value),
-is_string($value) => var_export($value, true),
-is_null($value) => 'null',
-is_bool($value) => $value ? 'true' : 'false',
-default => $value,
-};
-}
-}
-
-use Pest\Expectation;
-use Pest\TestSuite;
-
-$pest = new class
-{
-public function __construct()
-{
-if ($this->isInstalled()) {
-$this->boot();
-}
-}
-
-public function isInstalled(): bool
-{
-return class_exists(TestSuite::class);
-}
-
-protected function boot(): void
-{
-require_once base_path('vendor/pestphp/pest/overrides/Runner/TestSuiteLoader.php');
-
-TestSuite::getInstance(base_path(), 'tests');
-
-if (file_exists($pestFile = base_path('tests/Pest.php'))) {
-require_once $pestFile;
-}
-}
-
-public function config(): ?array
-{
-if (!$this->isInstalled()) {
-return null;
-}
-
-return [
-'uses' => $this->uses(),
-'expectations' => $this->expectations(),
-];
-}
-
-protected function uses(): array
-{
-if (is_null($instance = TestSuite::getInstance())) {
-return [];
-}
-
-$reflection = new ReflectionProperty($instance->tests, 'uses');
-$uses = $reflection->getValue($instance->tests);
-
-return collect($uses)->map(function (array $use, string $path) {
-[$classOrTraits] = $use;
-
-return [
-'path' => LspHelper::relativePath($path),
-'classes' => array_values(array_filter($classOrTraits, fn ($c) => class_exists($c))),
-'traits' => array_values(array_filter($classOrTraits, fn ($c) => trait_exists($c))),
-];
-})->values()->all();
-}
-
-protected function expectations(): array
-{
-$reflection = new ReflectionProperty(Expectation::class, 'extends');
-$extends = $reflection->getValue();
-
-return collect($extends)->map(function (Closure $closure, string $name) {
-$parameters = collect((new ReflectionFunction($closure))->getParameters())
-->map(function (ReflectionParameter $param) {
-$type = $param->hasType() ? $param->getType() . ' ' : '';
-
-$default = $param->isOptional() && $param->isDefaultValueAvailable()
-? ' = ' . var_export($param->getDefaultValue(), true)
-: '';
-
-return $type . '$' . $param->getName() . $default;
-})
-->join(', ');
-
-return compact('name', 'parameters');
-})->values()->all();
-}
-};
-
-echo json_encode($pest->config());
 </file>
 
 <file path="storage/logs/.gitignore">
@@ -15671,6 +15533,15 @@ body[data-theme="light"] {
 </section>
 </file>
 
+<file path="resources/views/components/notFound.blade.php">
+<div class="container">
+    <h1>404</h1>
+    <h2 data-i18n="notfound.title">Página no encontrada</h2>
+    <p data-i18n="notfound.body">Esta dirección no está disponible. Puedes volver al inicio o explorar mis proyectos.</p>
+    <a href="{{ route('home') }}" data-partial-nav data-i18n="notfound.back">Volver al inicio</a>
+</div>
+</file>
+
 <file path="resources/views/components/servicesStore.blade.php">
 {{--
     Vista: components/servicesStore.blade.php
@@ -18525,15 +18396,6 @@ body[data-navigation-loading="true"] .nav {
 </button>
 </file>
 
-<file path="resources/views/components/notFound.blade.php">
-<div class="container">
-    <h1>404</h1>
-    <h2 data-i18n="notfound.title">Página no encontrada</h2>
-    <p data-i18n="notfound.body">Esta dirección no está disponible. Puedes volver al inicio o explorar mis proyectos.</p>
-    <a href="{{ route('home') }}" data-partial-nav data-i18n="notfound.back">Volver al inicio</a>
-</div>
-</file>
-
 <file path="resources/views/components/termsOfService.blade.php">
 <section class="legalSection legalSection--terms" aria-labelledby="terms-title">
     <h1 id="terms-title" data-i18n="terms.title">Terms of Service</h1>
@@ -20209,6 +20071,18 @@ motionPreference.addEventListener('change', initEntrances);
 </header>
 </file>
 
+<file path="resources/views/components/main.blade.php">
+<main class="contenedor contenidoMain">
+    {{--     @include('components.nav')--}}
+    @include('components.sectionContent', [
+        'section' => $section,
+        'pageTitle' => $pageTitle ?? 'RogerLab | Desarrollador Full Stack titulado en DAW',
+        'pageMetaDescription' => $pageMetaDescription ??
+        'Portfolio de Rogério Lucas, desarrollador Full Stack titulado en DAW. Proyectos con Laravel, PHP, JavaScript, bases de datos, Docker y AWS orientados a código mantenible y trabajo en equipo.',
+    ])
+</main>
+</file>
+
 <file path="tests/Feature/PortfolioContentTest.php">
 <?php
 
@@ -20953,18 +20827,6 @@ import './dior-and-services';
 
     </div>
 </article>
-</file>
-
-<file path="resources/views/components/main.blade.php">
-<main class="contenedor contenidoMain">
-    {{--     @include('components.nav')--}}
-    @include('components.sectionContent', [
-        'section' => $section,
-        'pageTitle' => $pageTitle ?? 'RogerLab | Desarrollador Full Stack titulado en DAW',
-        'pageMetaDescription' => $pageMetaDescription ??
-        'Portfolio de Rogério Lucas, desarrollador Full Stack titulado en DAW. Proyectos con Laravel, PHP, JavaScript, bases de datos, Docker y AWS orientados a código mantenible y trabajo en equipo.',
-    ])
-</main>
 </file>
 
 <file path="resources/views/components/pdf.blade.php">
@@ -24015,6 +23877,58 @@ body[data-theme="light"] #mainShaderBg {
 </article>
 </file>
 
+<file path="resources/views/index.blade.php">
+@extends('components.app')
+
+@php
+    $profile = config('seo.profile');
+    $defaultTitle = "{$profile['name']} | {$profile['job_title']} en Gijón";
+    $defaultDescription = $profile['description'];
+@endphp
+
+@section('title', $pageTitle ?? $defaultTitle)
+
+@section('meta_description', $pageMetaDescription ?? $defaultDescription)
+
+@if (!empty($metaKeywords))
+    @section('meta_keywords', $metaKeywords)
+@endif
+
+@section('robots_meta', $robotsMeta ?? 'index,follow')
+
+@section('og_title', $pageTitle ?? $defaultTitle)
+
+@section('og_description', $pageMetaDescription ?? $defaultDescription)
+
+@section('twitter_title', $pageTitle ?? $defaultTitle)
+
+@section('twitter_description', $pageMetaDescription ?? $defaultDescription)
+
+@if (!empty($canonicalUrl))
+    @section('canonical', $canonicalUrl)
+    @section('og_url', $canonicalUrl)
+    @section('twitter_url', $canonicalUrl)
+@endif
+
+@section('og_type', $ogType ?? 'website')
+
+@if (!empty($ogImage))
+    @section('og_image', $ogImage)
+    @section('twitter_image', $ogImage)
+@endif
+
+@if (!empty($schemaJsonLd))
+    @section('schema_json_ld')
+        <script type="application/ld+json">{!! json_encode($schemaJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    @endsection
+@endif
+
+@section('content')
+    {{-- Aqui va el header y dentro el navegador ya modificado --}}
+    @include('components.main')
+@endsection
+</file>
+
 <file path="resources/sass/src/_contactoForm.scss">
 .seccionContact {
     display: grid;
@@ -24189,6 +24103,38 @@ body[data-theme="light"] #mainShaderBg {
 </section>
 </file>
 
+<file path="resources/views/components/footer.blade.php">
+<footer class="contenedorFooter">
+    <div class="footerBrand">
+        <p class="footerLabel" data-i18n="footer.rights" data-i18n-year="{{ date('Y') }}">
+            &copy; {{ date('Y') }} RogerLab. Todos los derechos reservados.
+        </p>
+    </div>
+
+    <div class="footerContact">
+        <a class="footerContact__link" href="mailto:{{ config('seo.profile.email') }}">{{ config('seo.profile.email') }}</a>
+        <a class="footerContact__link" href="https://wa.me/34629948107?text=Hola%20Rogerio,%20quiero%20contactarte%20sobre%20tu%20portfolio">
+            {{ config('seo.profile.telephone') }}
+        </a>
+
+        <div class="social-icons" aria-label="Redes sociales">
+            <a href="{{ config('seo.profile.linkedin') }}" aria-label="LinkedIn">
+                <img class="socialIcon" src="{{ asset('img/icons/linkedin.svg') }}" alt="" aria-hidden="true" width="22" height="22" loading="lazy"> LinkedIn
+            </a>
+            <a href="{{ config('seo.profile.github') }}" aria-label="GitHub">
+                <img class="socialIcon" src="{{ asset('img/icons/github.svg') }}" alt="" aria-hidden="true" width="22" height="22" loading="lazy"> GitHub
+            </a>
+        </div>
+    </div>
+
+    <nav class="footerPrivacy" aria-label="Enlaces legales">
+        <a href="{{ route('privacy-policy') }}" data-partial-nav data-i18n="footer.privacy">Política de privacidad</a>
+        <a href="{{ route('terms-of-service') }}" data-partial-nav data-i18n="footer.terms">Términos del servicio</a>
+        <a href="{{ route('cookies-privacy') }}" data-partial-nav data-i18n="footer.cookies">Política de cookies</a>
+    </nav>
+</footer>
+</file>
+
 <file path="resources/views/components/miPeriodoPracticas.blade.php">
 <section class="seccionPracticas">
     <h1 data-i18n="practicas.title">Experiencia en MON EVENT</h1>
@@ -24267,58 +24213,6 @@ body[data-theme="light"] #mainShaderBg {
         </div>
     </div>
 </section>
-</file>
-
-<file path="resources/views/index.blade.php">
-@extends('components.app')
-
-@php
-    $profile = config('seo.profile');
-    $defaultTitle = "{$profile['name']} | {$profile['job_title']} en Gijón";
-    $defaultDescription = $profile['description'];
-@endphp
-
-@section('title', $pageTitle ?? $defaultTitle)
-
-@section('meta_description', $pageMetaDescription ?? $defaultDescription)
-
-@if (!empty($metaKeywords))
-    @section('meta_keywords', $metaKeywords)
-@endif
-
-@section('robots_meta', $robotsMeta ?? 'index,follow')
-
-@section('og_title', $pageTitle ?? $defaultTitle)
-
-@section('og_description', $pageMetaDescription ?? $defaultDescription)
-
-@section('twitter_title', $pageTitle ?? $defaultTitle)
-
-@section('twitter_description', $pageMetaDescription ?? $defaultDescription)
-
-@if (!empty($canonicalUrl))
-    @section('canonical', $canonicalUrl)
-    @section('og_url', $canonicalUrl)
-    @section('twitter_url', $canonicalUrl)
-@endif
-
-@section('og_type', $ogType ?? 'website')
-
-@if (!empty($ogImage))
-    @section('og_image', $ogImage)
-    @section('twitter_image', $ogImage)
-@endif
-
-@if (!empty($schemaJsonLd))
-    @section('schema_json_ld')
-        <script type="application/ld+json">{!! json_encode($schemaJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-    @endsection
-@endif
-
-@section('content')
-    {{-- Aqui va el header y dentro el navegador ya modificado --}}
-    @include('components.main')
-@endsection
 </file>
 
 <file path="resources/sass/src/_articulos.scss">
@@ -24683,38 +24577,6 @@ body[data-theme="light"] #mainShaderBg {
     .seccionProjects .project-card .galeria__item:hover img,
     .seccionProjects .project-card .galeria__item:focus-visible img { transform: none; }
 }
-</file>
-
-<file path="resources/views/components/footer.blade.php">
-<footer class="contenedorFooter">
-    <div class="footerBrand">
-        <p class="footerLabel" data-i18n="footer.rights" data-i18n-year="{{ date('Y') }}">
-            &copy; {{ date('Y') }} RogerLab. Todos los derechos reservados.
-        </p>
-    </div>
-
-    <div class="footerContact">
-        <a class="footerContact__link" href="mailto:{{ config('seo.profile.email') }}">{{ config('seo.profile.email') }}</a>
-        <a class="footerContact__link" href="https://wa.me/34629948107?text=Hola%20Rogerio,%20quiero%20contactarte%20sobre%20tu%20portfolio">
-            {{ config('seo.profile.telephone') }}
-        </a>
-
-        <div class="social-icons" aria-label="Redes sociales">
-            <a href="{{ config('seo.profile.linkedin') }}" aria-label="LinkedIn">
-                <img class="socialIcon" src="{{ asset('img/icons/linkedin.svg') }}" alt="" aria-hidden="true" width="22" height="22" loading="lazy"> LinkedIn
-            </a>
-            <a href="{{ config('seo.profile.github') }}" aria-label="GitHub">
-                <img class="socialIcon" src="{{ asset('img/icons/github.svg') }}" alt="" aria-hidden="true" width="22" height="22" loading="lazy"> GitHub
-            </a>
-        </div>
-    </div>
-
-    <nav class="footerPrivacy" aria-label="Enlaces legales">
-        <a href="{{ route('privacy-policy') }}" data-partial-nav data-i18n="footer.privacy">Política de privacidad</a>
-        <a href="{{ route('terms-of-service') }}" data-partial-nav data-i18n="footer.terms">Términos del servicio</a>
-        <a href="{{ route('cookies-privacy') }}" data-partial-nav data-i18n="footer.cookies">Política de cookies</a>
-    </nav>
-</footer>
 </file>
 
 <file path="resources/views/components/projects.blade.php">
@@ -25266,7 +25128,10 @@ Route::get('/', [ServiceController::class, 'welcome'])->middleware(BlogLocale::c
 
 // Tienda / Estudio de Servicios Freelance DAW
 Route::get('/servicios', [ServiceController::class, 'index'])->middleware(BlogLocale::class)->name('services.index');
-Route::post('/servicios/solicitud', [ServiceController::class, 'submitInquiry'])->middleware('throttle:contact-form')->name('services.inquiry');
+Route::post('/servicios/solicitud', [
+    ServiceController::class,
+    'submitInquiry'
+])->middleware('throttle:contact-form')->name('services.inquiry');
 
 Route::get('/home', [PortfolioController::class, 'home'])->middleware(BlogLocale::class)->name('home');
 

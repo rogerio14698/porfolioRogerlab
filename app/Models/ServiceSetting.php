@@ -40,7 +40,7 @@ class ServiceSetting extends Model
             'services_catalog' => [],
             'pricing_plans' => [],
             'notification_email' => 'rogeriolucas14698@gmail.com',
-            'whatsapp_number' => '+34600000000',
+            'whatsapp_number' => config('seo.profile.telephone'),
         ]);
     }
 

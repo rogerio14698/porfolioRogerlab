@@ -2,6 +2,10 @@
     <div class="contactIntro">
         <h1 data-i18n="contact.title">Contacto profesional</h1>
         <p data-i18n="contact.intro">Mi prioridad es crecer dentro de un equipo de desarrollo. También podemos hablar sobre un proyecto para tu empresa.</p>
+        <p class="contactClientNote">
+            <span data-i18n="contact.client_note">¿Buscas una web, mantenimiento o automatización para tu negocio?</span>
+            <a href="{{ route('services.index') }}#contacto-servicios" data-i18n="contact.client_cta">Pide tu presupuesto gratuito</a>
+        </p>
         <div class="contactPaths" data-contact-paths hidden>
             <p data-i18n="contact.choose">¿Qué tienes en mente?</p>
             <button type="button" data-contact-subject data-i18n="contact.job">Una oportunidad laboral</button>

@@ -80,7 +80,7 @@ Route::get('/contact', function () {
     return renderSection(
         'contact',
         'Contacto profesional | Rogerio Lucas Viana, desarrollador Full Stack Junior',
-        'Contacta con Rogerio Lucas Viana para vacantes junior, procesos de selección o colaboración en equipos de desarrollo web con Laravel, PHP y JavaScript.'
+        'Contacta con Rogerio Lucas Viana para vacantes junior o procesos de selección. Si buscas una web, mantenimiento o automatización para tu negocio, pide presupuesto.'
     );
 })->name('contact');
 
@@ -122,10 +122,6 @@ Route::withoutMiddleware('web')->group(function () {
     Route::get('/pdf-cv/spanish', PdfCvController::class)
         ->defaults('language', 'spanish')->name('pdf-cv.spanish');
 });
-
-Route::get('/robots.txt', function () {
-    return response()->view('robots')->header('Content-Type', 'text/plain');
-})->name('robots.txt');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.xml');
 

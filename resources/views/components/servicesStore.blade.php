@@ -8,7 +8,7 @@
     - Modalidades de contratación: Pago por proyecto, suscripción mensual y bolsa de horas.
     - Formulario interactivo de propuesta que notifica a rogeriolucas14698@gmail.com con opción de enlace a WhatsApp.
 --}}
-<section class="services-store" id="servicios-estudio" aria-label="Estudio de Servicios Digitales y Desarrollo Web">
+<section class="services-store" id="servicios-estudio" aria-label="{{ __('services.services_aria') }}">
     {{-- Notificación de éxito si se ha enviado el formulario --}}
     @if (session('service_success'))
         <div class="service-alert-success" role="alert">
@@ -37,8 +37,8 @@
                 <span>{{ __('services.request_quote') }}</span>
             </a>
             @php
-                $cleanWhatsapp = preg_replace('/[^0-9]/', '', $settings->whatsapp_number ?? '34600000000');
-                $waText = urlencode("Hola Rogerio, he visto tu estudio web en RogerLab y me gustaría consultar sobre vuestros servicios.");
+                $cleanWhatsapp = preg_replace('/[^0-9]/', '', $settings->whatsapp_number ?? '');
+                $waText = urlencode(__('services.whatsapp_text'));
             @endphp
             <a href="https://wa.me/{{ $cleanWhatsapp }}?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="service-whatsapp-btn">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.2 3.7.59.25 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.11-.22-.17-.47-.29"/></svg>
@@ -95,21 +95,21 @@
     <section class="maintenance-special-block" id="mantenimiento-web">
         <div class="maintenance-inner">
             <div class="maintenance-text">
-                <span class="maintenance-kicker">Soporte Técnico de Élite</span>
+                <span class="maintenance-kicker">{{ __('services.maint_kicker') }}</span>
                 <h2>{{ $settings->text('maintenance_section_title') }}</h2>
                 <p>{{ $settings->text('maintenance_section_desc') }}</p>
                 <div class="maintenance-bullets">
                     <div class="m-bullet">
-                        <strong>¿Tu web actual carga lenta?</strong>
-                        <p>Optimizo imágenes, código, consultas a base de datos y cache para obtener puntuaciones 90+ en PageSpeed.</p>
+                        <strong>{{ __('services.maint_slow_title') }}</strong>
+                        <p>{{ __('services.maint_slow_desc') }}</p>
                     </div>
                     <div class="m-bullet">
-                        <strong>¿Problemas con PHP, plugins o base de datos?</strong>
-                        <p>Diagnóstico de logs, reparación de pantallas en blanco, actualización segura y refactorización de código heredado.</p>
+                        <strong>{{ __('services.maint_errors_title') }}</strong>
+                        <p>{{ __('services.maint_errors_desc') }}</p>
                     </div>
                     <div class="m-bullet">
-                        <strong>¿Vulnerabilidades o miedo a perder datos?</strong>
-                        <p>Copias de seguridad programadas fuera del servidor y blindaje frente a ataques automatizados.</p>
+                        <strong>{{ __('services.maint_security_title') }}</strong>
+                        <p>{{ __('services.maint_security_desc') }}</p>
                     </div>
                 </div>
             </div>
@@ -136,7 +136,7 @@
             @foreach ($plans as $plan)
                 <article class="plan-card @if(($plan['id'] ?? '') === 'suscripcion_mensual') plan-card-featured @endif">
                     @if (($plan['id'] ?? '') === 'suscripcion_mensual')
-                        <div class="plan-featured-ribbon">Recomendado para webs activas</div>
+                        <div class="plan-featured-ribbon">{{ __('services.featured_plan_badge') }}</div>
                     @endif
                     <div class="plan-header">
                         <h3 class="plan-title">{{ $plan['title'] ?? '' }}</h3>
@@ -173,7 +173,7 @@
             <div class="inquiry-header">
                 <span class="inquiry-eyebrow">{{ __('services.inquiry_eyebrow') }}</span>
                 <h2 id="inquiry-heading">{{ $settings->text('cta_title') }}</h2>
-                <p>{{ $settings->text('cta_desc') }} Recibiré tu consulta directamente en mi correo personal y te responderé con un presupuesto claro y plazos exactos.</p>
+                <p>{{ $settings->text('cta_desc') }} {{ __('services.inquiry_note') }}</p>
             </div>
 
             @if ($errors->any())
@@ -188,13 +188,13 @@
                 <div class="form-row-dual">
                     <div class="form-group">
                         <label for="client_name">{{ __('services.form_name') }}</label>
-                        <input type="text" id="client_name" name="name" required placeholder="Ej: Sandra Pérez o Estudio Creativo" value="{{ old('name') }}" />
+                        <input type="text" id="client_name" name="name" required placeholder="{{ __('services.ph_name') }}" value="{{ old('name') }}" />
                         @error('name') <span class="form-error">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="form-group">
                         <label for="client_email">{{ __('services.form_email') }}</label>
-                        <input type="email" id="client_email" name="email" required placeholder="tucorreo@empresa.com" value="{{ old('email') }}" />
+                        <input type="email" id="client_email" name="email" required placeholder="{{ __('services.ph_email') }}" value="{{ old('email') }}" />
                         @error('email') <span class="form-error">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -202,12 +202,12 @@
                 <div class="form-row-dual">
                     <div class="form-group">
                         <label for="client_phone">{{ __('services.form_phone') }}</label>
-                        <input type="tel" id="client_phone" name="phone" placeholder="+34 600 000 000" value="{{ old('phone') }}" />
+                        <input type="tel" id="client_phone" name="phone" placeholder="{{ __('services.ph_phone') }}" value="{{ old('phone') }}" />
                     </div>
 
                     <div class="form-group">
                         <label for="client_website">{{ __('services.form_website') }}</label>
-                        <input type="url" id="client_website" name="website_url" placeholder="https://tuwebactual.com" value="{{ old('website_url') }}" />
+                        <input type="url" id="client_website" name="website_url" placeholder="{{ __('services.ph_website') }}" value="{{ old('website_url') }}" />
                     </div>
                 </div>
 
@@ -215,29 +215,27 @@
                     <div class="form-group">
                         <label for="service_select">{{ __('services.form_service') }}</label>
                         <select id="service_select" name="service_name">
-                            <option value="Creación de Web a Medida">Creación de Web a Medida</option>
-                            <option value="Mantenimiento & Seguridad Web">Mantenimiento & Seguridad Web Existente</option>
-                            <option value="Automatización con n8n & IA">Automatización de Procesos (n8n / APIs)</option>
-                            <option value="E-Commerce Personalizado">E-Commerce Personalizado</option>
-                            <option value="Auditoría SEO & Rendimiento">Auditoría SEO & Rendimiento</option>
-                            <option value="Otro tipo de desarrollo / Stack personalizado">Otro tipo de desarrollo / Stack personalizado</option>
+                            @foreach ($services as $service)
+                                <option value="{{ $service['title'] ?? '' }}">{{ $service['title'] ?? '' }}</option>
+                            @endforeach
+                            <option value="Otro tipo de desarrollo / Stack personalizado">{{ __('services.opt_other_service') }}</option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label for="plan_select">{{ __('services.form_plan') }}</label>
                         <select id="plan_select" name="plan_name">
-                            <option value="Presupuesto por Proyecto">Presupuesto por Proyecto (Pago Único)</option>
-                            <option value="Mantenimiento Mensual">Mantenimiento Mensual Recurrente</option>
-                            <option value="Bolsa de Horas">Bolsa de Horas de Soporte</option>
-                            <option value="No estoy seguro, necesito asesoramiento">No estoy seguro, necesito asesoramiento</option>
+                            @foreach ($plans as $plan)
+                                <option value="{{ $plan['title'] ?? '' }}">{{ $plan['title'] ?? '' }}</option>
+                            @endforeach
+                            <option value="No estoy seguro, necesito asesoramiento">{{ __('services.opt_unsure_plan') }}</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="client_description">{{ __('services.form_description') }}</label>
-                    <textarea id="client_description" name="description" rows="5" required placeholder="Describe qué tipo de web quieres, qué problema tiene tu web actual, o qué proceso te gustaría automatizar...">{{ old('description') }}</textarea>
+                    <textarea id="client_description" name="description" rows="5" required placeholder="{{ __('services.ph_description') }}">{{ old('description') }}</textarea>
                     @error('description') <span class="form-error">{{ $message }}</span> @enderror
                 </div>
 

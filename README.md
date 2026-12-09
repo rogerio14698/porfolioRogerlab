@@ -182,12 +182,13 @@ y revisa el grafo de la home en el [Schema Markup Validator](https://validator.s
 La validación local comprueba el JSON emitido, pero no sustituye estas herramientas.
 
 El panel y las vistas previas llevan `noindex` y caché privada desactivada.
-Los enlaces públicos a login/panel llevan `nofollow`. Tanto el archivo estático
-[robots.txt](./public/robots.txt) como la respuesta Laravel excluyen `/login`,
-`/logout`, `/admin` y las verificaciones de contacto. `robots.txt` no sustituye
+Los enlaces públicos a login/panel llevan `nofollow`. El único
+[robots.txt](./public/robots.txt) es el archivo estático (nginx lo sirve directamente)
+y excluye `/login`, `/logout`, `/admin` y las verificaciones de contacto. `robots.txt` no sustituye
 la autenticación ni elimina por sí mismo URL ya indexadas.
 Los campos globales `SEO_*` están documentados con valores de ejemplo en
-[.env.example](./.env.example); `APP_URL` debe apuntar a la URL real del despliegue.
+[.env.example](./.env.example); `APP_URL` debe apuntar a la URL real del despliegue y
+`SEO_SITE_URL` a la raíz del dominio (es la URL del `WebSite` en JSON-LD).
 Las páginas del portfolio conservan sus textos SEO específicos existentes.
 
 En producción usa HTTPS, `APP_ENV=production`, `APP_DEBUG=false`,

@@ -47,7 +47,7 @@ class PortfolioController extends Controller
     {
         $identity = config('seo.profile');
         $personId = $identity['portfolio'].'#person';
-        $websiteId = $identity['portfolio'].'#website';
+        $websiteId = config('seo.site_url').'#website';
         $url = route($route, ['lang' => app()->getLocale()]);
         $person = [
             '@type' => 'Person', '@id' => $personId, 'name' => $identity['name'],
@@ -65,7 +65,7 @@ class PortfolioController extends Controller
         $graph = [
             $person,
             ['@type' => 'WebSite', '@id' => $websiteId, 'name' => 'RogerLab',
-                'url' => $identity['portfolio'], 'author' => ['@id' => $personId]],
+                'url' => config('seo.site_url'), 'author' => ['@id' => $personId]],
             ['@type' => $route === 'about' ? 'AboutPage' : 'WebPage', '@id' => $url.'#page',
                 'url' => $url, 'name' => $profile->text($route === 'about' ? 'about_seo_title' : 'seo_title'),
                 'description' => $profile->text($route === 'about' ? 'about_seo_description' : 'seo_description'),

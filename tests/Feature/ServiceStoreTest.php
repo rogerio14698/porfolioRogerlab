@@ -30,7 +30,67 @@ class ServiceStoreTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('El Portfolio');
-        $response->assertSee('Servicios Web DAW');
+        $response->assertSee('Servicios Web');
+        $response->assertSee('Desarrollo web a medida y mantenimiento en Gijón');
+    }
+
+    /**
+     * La landing comercial tiene un único H1, enlaces internos y canonical limpio sin ?lang.
+     */
+    public function test_landing_has_single_client_h1_clean_canonical_and_root_website_schema(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html));
+        $this->assertStringContainsString('<title>Programador web freelance en Gijón | RogerLab</title>', $html);
+        $this->assertStringContainsString('rel="canonical" href="'.rtrim(url('/'), '/').'/"', $html);
+        $this->assertStringContainsString('hreflang="en" href="'.rtrim(url('/'), '/').'/?lang=en"', $html);
+        $this->assertStringContainsString('rogeriolucas@rogerlab.es', $html);
+        $this->assertStringNotContainsString('gmail.com', $html);
+    }
+
+    /**
+     * El español de las URL comerciales no depende de la sesión.
+     */
+    public function test_commercial_pages_ignore_session_language_without_lang_parameter(): void
+    {
+        $this->withSession(['blog.locale' => 'en'])->get('/servicios')
+            ->assertOk()->assertSee('<html lang="es">', false)
+            ->assertSee('rel="canonical" href="'.route('services.index').'"', false);
+    }
+
+    /**
+     * El grafo de /servicios apunta a la raíz, usa el contacto público y declara área de servicio.
+     */
+    public function test_services_schema_uses_public_contact_and_service_area(): void
+    {
+        $html = $this->get('/servicios')->assertOk()->getContent();
+        preg_match('/<script type="application\/ld\+json">(.*?)<\/script>/s', $html, $matches);
+        $schema = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+
+        $website = collect($schema['@graph'])->firstWhere('@type', 'WebSite');
+        $business = collect($schema['@graph'])->firstWhere('@type', 'ProfessionalService');
+        $this->assertSame(config('seo.site_url'), $website['url']);
+        $this->assertSame('rogeriolucas@rogerlab.es', $business['email']);
+        $this->assertSame(config('seo.city'), $business['areaServed'][0]['name']);
+        $this->assertArrayNotHasKey('openingHours', $business);
+        $this->assertArrayNotHasKey('priceRange', $business);
+        $this->assertStringContainsString('Desarrollo y mantenimiento web en Gijón | RogerLab', $html);
+    }
+
+    /**
+     * El sitemap incluye las páginas comerciales y solo emite lastmod con fecha real.
+     */
+    public function test_sitemap_lists_commercial_pages_with_real_lastmod_only(): void
+    {
+        $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<loc>'.rtrim(url('/'), '/').'/</loc>', $sitemap);
+        $this->assertStringContainsString('<loc>'.route('services.index').'</loc>', $sitemap);
+        $this->assertStringContainsString('<loc>'.route('services.index', ['lang' => 'en']).'</loc>', $sitemap);
+        $this->assertStringContainsString('<lastmod>', $sitemap);
+        $this->assertStringNotContainsString('<changefreq>', $sitemap);
+        $this->assertSame(0, preg_match('/<loc>[^<]*\/contact<\/loc>\s*<lastmod>/', $sitemap));
     }
 
     /**

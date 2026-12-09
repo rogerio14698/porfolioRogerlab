@@ -216,6 +216,8 @@
             'contact.intro': 'Mi prioridad es crecer dentro de un equipo de desarrollo. También podemos hablar sobre un proyecto para tu empresa.',
             'contact.choose': '¿Qué tienes en mente?',
             'contact.job': 'Una oportunidad laboral',
+            'contact.client_note': '¿Buscas una web, mantenimiento o automatización para tu negocio?',
+            'contact.client_cta': 'Pide tu presupuesto gratuito',
             'contact.project': 'Un proyecto para mi empresa',
             'notfound.title': 'Página no encontrada',
             'notfound.body': 'Esta dirección no está disponible. Puedes volver al inicio o explorar mis proyectos.',
@@ -444,6 +446,8 @@
             'contact.intro': 'My priority is to grow within a development team. We can also discuss a project for your business.',
             'contact.choose': 'What do you have in mind?',
             'contact.job': 'A job opportunity',
+            'contact.client_note': 'Looking for a website, maintenance or automation for your business?',
+            'contact.client_cta': 'Get your free quote',
             'contact.project': 'A project for my business',
             'notfound.title': 'Page not found',
             'notfound.body': 'This address is not available. You can return home or explore my projects.',
@@ -671,6 +675,8 @@
             'contact.intro': 'A minha prioridade é crescer numa equipa de desenvolvimento. Também podemos falar sobre um projeto para a tua empresa.',
             'contact.choose': 'O que tens em mente?',
             'contact.job': 'Uma oportunidade de emprego',
+            'contact.client_note': 'Procura um site, manutenção ou automação para o seu negócio?',
+            'contact.client_cta': 'Peça o seu orçamento gratuito',
             'contact.project': 'Um projeto para a minha empresa',
             'notfound.title': 'Página não encontrada',
             'notfound.body': 'Este endereço não está disponível. Podes voltar ao início ou explorar os meus projetos.',
@@ -724,7 +730,7 @@
             },
             contact: {
                 title: 'Contacto profesional | RogerLab',
-                description: 'Escríbeme para hablar sobre vacantes, procesos de selección o colaboración técnica dentro de un equipo de desarrollo.'
+                description: 'Escríbeme para hablar sobre vacantes o procesos de selección. Si buscas una web, mantenimiento o automatización para tu negocio, pide presupuesto.'
             },
             privacyPolicy: {
                 title: 'Política de Privacidad | RogerLab',
@@ -774,7 +780,7 @@
             },
             contact: {
                 title: 'Professional contact | RogerLab',
-                description: 'Get in touch to discuss roles, hiring processes, or technical collaboration within a development team.'
+                description: 'Get in touch about roles or hiring processes. If you need a website, maintenance or automation for your business, ask for a quote.'
             },
             privacyPolicy: {
                 title: 'Privacy Policy | RogerLab',
@@ -824,7 +830,7 @@
             },
             contact: {
                 title: 'Contacto profissional | RogerLab',
-                description: 'Escreve-me para falar sobre vagas, processos de recrutamento ou colaboração técnica dentro de uma equipa de desenvolvimento.'
+                description: 'Escreve-me sobre vagas ou processos de recrutamento. Se procura um site, manutenção ou automação para o seu negócio, peça orçamento.'
             },
             privacyPolicy: {
                 title: 'Política de Privacidade | RogerLab',

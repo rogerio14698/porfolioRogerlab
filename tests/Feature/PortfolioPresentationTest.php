@@ -185,13 +185,12 @@ class PortfolioPresentationTest extends TestCase
         $this->assertSame('RogerLab', $schema['@graph'][1]['name']);
     }
 
-    public function test_both_robots_responses_exclude_private_pages(): void
+    public function test_robots_txt_excludes_private_pages_and_lists_sitemap(): void
     {
-        $dynamic = $this->get('/robots.txt')->assertOk()->getContent();
-        $static = file_get_contents(public_path('robots.txt'));
+        $robots = file_get_contents(public_path('robots.txt'));
         foreach (['/login', '/logout', '/admin', '/contact/verify/'] as $path) {
-            $this->assertStringContainsString('Disallow: '.$path, $dynamic);
-            $this->assertStringContainsString('Disallow: '.$path, $static);
+            $this->assertStringContainsString('Disallow: '.$path, $robots);
         }
+        $this->assertStringContainsString('Sitemap: https://rogerlab.es/sitemap.xml', $robots);
     }
 }

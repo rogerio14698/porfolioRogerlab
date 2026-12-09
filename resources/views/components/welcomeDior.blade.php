@@ -8,7 +8,7 @@
 <section class="dior-split-portal" id="diorPortal" aria-label="Portal de entrada RogerLab">
     {{-- Barra superior flotante minimalista --}}
     <header class="dior-topbar">
-        <a href="{{ route('welcome', ['lang' => app()->getLocale()]) }}" class="dior-brand" aria-label="{{ __('services.portal_brand') }}">
+        <a href="{{ localizedRouteUrl('welcome', app()->getLocale()) }}" class="dior-brand" aria-label="{{ __('services.portal_brand') }}">
             {{ __('services.portal_brand') }}
         </a>
         <div class="dior-topbar-actions">
@@ -28,7 +28,7 @@
 
             <div class="dior-content-box">
                 <span class="dior-kicker">{{ __('services.portfolio_kicker') }}</span>
-                <h1 class="dior-title">{{ __('services.portfolio_title') }}</h1>
+                <p class="dior-title">{{ __('services.portfolio_title') }}</p>
                 <p class="dior-description">
                     {{ __('services.portfolio_desc') }}
                 </p>
@@ -55,12 +55,12 @@
 
             <div class="dior-content-box">
                 <span class="dior-kicker">{{ __('services.services_kicker') }}</span>
-                <h2 class="dior-title">{{ __('services.services_title') }}</h2>
+                <p class="dior-title">{{ __('services.services_title') }}</p>
                 <p class="dior-description">
                     {{ __('services.services_desc') }}
                 </p>
                 <div class="dior-btn-wrapper">
-                    <a href="{{ route('services.index', ['lang' => app()->getLocale()]) }}" class="dior-btn dior-btn-gold">
+                    <a href="{{ localizedRouteUrl('services.index', app()->getLocale()) }}" class="dior-btn dior-btn-gold">
                         <span>{{ __('services.services_cta') }}</span>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                     </a>
@@ -69,8 +69,79 @@
         </article>
     </div>
 
-    {{-- Pie minimalista de la landing con créditos y aviso de calidad --}}
+    {{-- Pie minimalista de la landing con señal para bajar al contenido comercial --}}
     <footer class="dior-bottom-footer">
         <p>{{ __('services.portal_footer') }}</p>
+        <a class="dior-scroll-cue" href="#dior-landing">{{ __('services.landing_scroll') }} <span aria-hidden="true">↓</span></a>
     </footer>
+</section>
+
+{{-- Contenido comercial indexable: H1 único, propuesta de valor, servicios, proceso y pruebas reales --}}
+@php
+    $locale = app()->getLocale();
+    $seoProfile = config('seo.profile');
+    $featuredProjects = $featuredProjects ?? collect();
+@endphp
+<section class="dior-landing" id="dior-landing" aria-labelledby="dior-landing-title">
+    <div class="dior-landing-inner">
+        <header class="dior-landing-hero">
+            <h1 id="dior-landing-title">{{ __('services.landing_h1') }}</h1>
+            <p>{{ __('services.landing_intro') }}</p>
+            <div class="dior-landing-actions">
+                <a href="{{ localizedRouteUrl('services.index', $locale) }}#contacto-servicios" class="dior-btn dior-btn-gold">{{ __('services.landing_cta') }}</a>
+                <a href="{{ localizedRouteUrl('services.index', $locale) }}" class="dior-btn dior-btn-outline">{{ __('services.landing_cta_secondary') }}</a>
+            </div>
+        </header>
+
+        <section aria-labelledby="dior-landing-services">
+            <h2 id="dior-landing-services">{{ __('services.landing_services_title') }}</h2>
+            <div class="dior-landing-grid">
+                @foreach (__('services.landing_items') as $item)
+                    <article>
+                        <h3>{{ $item['title'] }}</h3>
+                        <p>{{ $item['text'] }}</p>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+
+        <section aria-labelledby="dior-landing-process">
+            <h2 id="dior-landing-process">{{ __('services.landing_process_title') }}</h2>
+            <ol class="dior-landing-grid dior-landing-steps">
+                @foreach (__('services.landing_steps') as $step)
+                    <li>
+                        <h3>{{ $step['title'] }}</h3>
+                        <p>{{ $step['text'] }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+
+        <section aria-labelledby="dior-landing-proof">
+            <h2 id="dior-landing-proof">{{ __('services.landing_proof_title') }}</h2>
+            <p>{{ __('services.landing_proof_text') }}</p>
+            @if ($featuredProjects->isNotEmpty())
+                <ul class="dior-landing-projects">
+                    @foreach ($featuredProjects as $project)
+                        <li>
+                            <a href="{{ route('projects.show', ['project' => $project->slug, 'lang' => $locale]) }}">{{ $project->localized('title') }}</a>
+                            @if ($project->localized('summary') !== '')
+                                <span>{{ \Illuminate\Support\Str::limit($project->localized('summary'), 140) }}</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+            <p>
+                <a href="{{ route('projects', ['lang' => $locale]) }}">{{ __('services.landing_projects_link') }}</a>
+                ·
+                <a href="{{ route('blog', ['lang' => $locale]) }}">{{ __('services.landing_blog_link') }}</a>
+            </p>
+            <p>{{ __('services.landing_blog_text') }}</p>
+        </section>
+
+        <p class="dior-landing-contact">
+            {{ __('services.landing_contact', ['email' => $seoProfile['email'], 'phone' => $seoProfile['telephone']]) }}
+        </p>
+    </div>
 </section>
