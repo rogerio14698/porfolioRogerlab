@@ -10,6 +10,12 @@
     margin: 0;
     padding: 0;
     overflow-x: hidden;
+
+    // La landing ocupa toda la pantalla: sin el espacio vertical que añade .contenidoMain
+    .contenidoMain {
+        padding-block: 0;
+        min-height: 0;
+    }
 }
 
 .dior-split-portal {
@@ -130,7 +136,7 @@
         }
 
         @media (min-width: 901px) {
-            height: 100%;
+            min-height: 0;
             overflow: hidden;
         }
     }
@@ -364,12 +370,7 @@
         text-align: center;
 
         @media (min-width: 901px) {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            background: linear-gradient(0deg, rgba(11, 17, 15, 0.95) 0%, rgba(11, 17, 15, 0) 100%);
-            border-top: none;
-            pointer-events: none;
+            padding-block: 0.9rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
         }
 
         p {
