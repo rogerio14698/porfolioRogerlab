@@ -72,7 +72,7 @@
     {{-- Pie minimalista de la landing con señal para bajar al contenido comercial --}}
     <footer class="dior-bottom-footer">
         <p>{{ __('services.portal_footer') }}</p>
-        <a class="dior-scroll-cue" href="#dior-landing">{{ __('services.landing_scroll') }} <span aria-hidden="true">↓</span></a>
+        <a class="dior-scroll-cue" href="#commercial-landing">{{ __('services.landing_scroll') }} <span aria-hidden="true">↓</span></a>
     </footer>
 </section>
 
@@ -82,20 +82,20 @@
     $seoProfile = config('seo.profile');
     $featuredProjects = $featuredProjects ?? collect();
 @endphp
-<section class="dior-landing" id="dior-landing" aria-labelledby="dior-landing-title">
-    <div class="dior-landing-inner">
-        <header class="dior-landing-hero">
-            <h1 id="dior-landing-title">{{ __('services.landing_h1') }}</h1>
+<section class="commercial-landing" id="commercial-landing" aria-labelledby="commercial-landing-title">
+    <div class="commercial-landing-inner">
+        <header class="commercial-landing-hero">
+            <h1 id="commercial-landing-title">{{ __('services.landing_h1') }}</h1>
             <p>{{ __('services.landing_intro') }}</p>
-            <div class="dior-landing-actions">
-                <a href="{{ localizedRouteUrl('services.index', $locale) }}#contacto-servicios" class="dior-btn dior-btn-gold">{{ __('services.landing_cta') }}</a>
-                <a href="{{ localizedRouteUrl('services.index', $locale) }}" class="dior-btn dior-btn-outline">{{ __('services.landing_cta_secondary') }}</a>
+            <div class="commercial-landing-actions">
+                <a href="{{ localizedRouteUrl('services.index', $locale) }}#contacto-servicios" class="landing-btn landing-btn-primary">{{ __('services.landing_cta') }}</a>
+                <a href="{{ localizedRouteUrl('services.index', $locale) }}" class="landing-btn landing-btn-outline">{{ __('services.landing_cta_secondary') }}</a>
             </div>
         </header>
 
-        <section aria-labelledby="dior-landing-services">
-            <h2 id="dior-landing-services">{{ __('services.landing_services_title') }}</h2>
-            <div class="dior-landing-grid">
+        <section aria-labelledby="commercial-landing-services">
+            <h2 id="commercial-landing-services">{{ __('services.landing_services_title') }}</h2>
+            <div class="commercial-landing-grid">
                 @foreach (__('services.landing_items') as $item)
                     <article>
                         <h3>{{ $item['title'] }}</h3>
@@ -105,9 +105,9 @@
             </div>
         </section>
 
-        <section aria-labelledby="dior-landing-process">
-            <h2 id="dior-landing-process">{{ __('services.landing_process_title') }}</h2>
-            <ol class="dior-landing-grid dior-landing-steps">
+        <section aria-labelledby="commercial-landing-process">
+            <h2 id="commercial-landing-process">{{ __('services.landing_process_title') }}</h2>
+            <ol class="commercial-landing-grid commercial-landing-steps">
                 @foreach (__('services.landing_steps') as $step)
                     <li>
                         <h3>{{ $step['title'] }}</h3>
@@ -117,11 +117,11 @@
             </ol>
         </section>
 
-        <section aria-labelledby="dior-landing-proof">
-            <h2 id="dior-landing-proof">{{ __('services.landing_proof_title') }}</h2>
+        <section aria-labelledby="commercial-landing-proof">
+            <h2 id="commercial-landing-proof">{{ __('services.landing_proof_title') }}</h2>
             <p>{{ __('services.landing_proof_text') }}</p>
             @if ($featuredProjects->isNotEmpty())
-                <ul class="dior-landing-projects">
+                <ul class="commercial-landing-projects">
                     @foreach ($featuredProjects as $project)
                         <li>
                             <a href="{{ route('projects.show', ['project' => $project->slug, 'lang' => $locale]) }}">{{ $project->localized('title') }}</a>
@@ -140,7 +140,7 @@
             <p>{{ __('services.landing_blog_text') }}</p>
         </section>
 
-        <p class="dior-landing-contact">
+        <p class="commercial-landing-contact">
             {{ __('services.landing_contact', ['email' => $seoProfile['email'], 'phone' => $seoProfile['telephone']]) }}
         </p>
     </div>

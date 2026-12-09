@@ -405,12 +405,12 @@
 }
 
 // Contenido comercial indexable bajo el split-screen
-.dior-landing {
+.commercial-landing {
     background: #0b110f;
     color: #d1d5db;
     padding: 4.5rem 1.5rem;
 
-    .dior-landing-inner {
+    .commercial-landing-inner {
         max-width: 1080px;
         margin: 0 auto;
         display: grid;
@@ -447,7 +447,7 @@
         max-width: 68ch;
     }
 
-    a:not(.dior-btn) {
+    a:not(.landing-btn) {
         color: #10b981;
 
         &:hover,
@@ -456,14 +456,14 @@
         }
     }
 
-    .dior-landing-actions {
+    .commercial-landing-actions {
         display: flex;
         flex-wrap: wrap;
         gap: 1rem;
         margin-top: 1.75rem;
     }
 
-    .dior-btn {
+    .landing-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -480,7 +480,7 @@
             width: 100%;
         }
 
-        &.dior-btn-gold {
+        &.landing-btn-primary {
             background: #10b981;
             color: #0b110f;
 
@@ -491,7 +491,7 @@
             }
         }
 
-        &.dior-btn-outline {
+        &.landing-btn-outline {
             border: 1px solid rgba(255, 255, 255, 0.35);
             color: #ffffff;
 
@@ -503,7 +503,7 @@
         }
     }
 
-    .dior-landing-grid {
+    .commercial-landing-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
         gap: 1.5rem;
@@ -524,7 +524,7 @@
         }
     }
 
-    .dior-landing-projects {
+    .commercial-landing-projects {
         list-style: none;
         margin: 0 0 1.25rem;
         padding: 0;
@@ -542,7 +542,7 @@
         }
     }
 
-    .dior-landing-contact {
+    .commercial-landing-contact {
         padding-top: 1.5rem;
         border-top: 1px solid rgba(255, 255, 255, 0.1);
         margin: 0;
